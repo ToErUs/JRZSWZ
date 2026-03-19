@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>金融智库 - 专业轻量化金融知识平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --finance-blue: #1e3a8a;
+            --finance-accent: #3b82f6;
+        }
+
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', sans-serif;
+            background-color: #f8fafc;
+            scroll-behavior: smooth;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        /* 页面切换动画 */
+        .page-node {
+            display: none;
+        }
+
+        .page-node.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .prose h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            color: #1e3a8a;
+        }
+
+        .prose h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 1.2rem;
+            margin-bottom: 0.8rem;
+            color: #334155;
+        }
+
+        .prose p {
+            margin-bottom: 1rem;
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        .prose ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .prose li {
+            margin-bottom: 0.5rem;
+            color: #475569;
+        }
+
+        .prose blockquote {
+            border-left: 4px solid #3b82f6;
+            padding-left: 1rem;
+            font-style: italic;
+            color: #64748b;
+            margin: 1.5rem 0;
+        }
+
+        /* 搜索结果面板样式 */
+        #search-results-panel {
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800">
+
+    <!-- 全局导航栏 -->
+    <nav class="gradient-bg text-white sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="text-2xl font-bold flex items-center cursor-pointer" onclick="navigateTo('home')">
+                <i class="fas fa-chart-line mr-2"></i> 金融智库
+            </div>
+            <div class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="javascript:void(0)" onclick="navigateTo('home')" class="hover:text-blue-200">首页</a>
+                <a href="#" class="hover:text-blue-200">知识分类</a>
+                <a href="#" class="hover:text-blue-200">防诈专题</a>
+                <a href="#" class="hover:text-blue-200">关于我们</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页内容 -->
+    <main id="page-home" class="page-node active">
+        <!-- 1. Hero Section & Search -->
+        <header class="gradient-bg text-white pb-32 pt-16">
+            <div class="container mx-auto px-4 text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">连接复杂金融与简单生活</h1>
+                <p class="text-blue-100 text-lg mb-8 max-w-2xl mx-auto">专业的金融常识科普平台，助力每一位投资者建立稳健的财富底座。</p>
+                
+                <div class="max-w-xl mx-auto relative">
+                    <div class="relative">
+                        <input id="search-input" type="text" placeholder="搜索金融术语，如 '复利' 或 'LPR'..."
+                            class="w-full py-4 px-6 rounded-full text-slate-800 shadow-2xl focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        <button onclick="handleSearch()"
+                            class="absolute right-2 top-2 bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700 transition">搜索</button>
+                    </div>
+                    
+                    <!-- 搜索结果下拉面板 -->
+                    <div id="search-results-panel" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-100 text-left overflow-hidden">
+                        <div class="p-4 border-b border-slate-50 bg-slate-50 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">搜索结果</span>
+                            <button onclick="closeSearch()" class="text-slate-400 hover:text-slate-600"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div id="search-results-list" class="py-2">
+                            <!-- 结果项由 JS 注入 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. 每日一词 -->
+        <section class="container mx-auto px-4 -mt-12 relative z-10">
+            <div
+                class="bg-white p-8 rounded-2xl shadow-xl flex flex-col md:flex-row items-center gap-8 border border-slate-100">
+                <div class="flex-1">
+                    <div class="flex items-center text-blue-600 font-bold mb-2">
+                        <i class="fas fa-calendar-check mr-2"></i> 每日一词
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">复利效应 (Compound Interest)</h2>
+                    <p class="text-slate-600 leading-relaxed">爱因斯坦称之为“世界第八大奇迹”。指将利息计入本金重复计算，随时间推移产生爆炸性增长的财务逻辑。</p>
+                </div>
+                <div class="flex-shrink-0 w-full md:w-auto">
+                    <button onclick="loadContent('word-comp')"
+                        class="w-full bg-slate-50 border-2 border-dashed border-blue-200 text-blue-700 px-8 py-4 rounded-xl font-bold hover:bg-blue-50 transition">
+                        查看完整解析 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 结构化知识体系 -->
+        <section class="container mx-auto px-4 py-16">
+            <h2 class="text-2xl font-bold mb-8 text-center text-slate-900">核心知识矩阵</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <!-- 模块 1 -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 card-hover">
+                    <div
+                        class="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4 text-xl">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-3">货币与信贷</h3>
+                    <ul class="space-y-2 text-slate-600 text-sm">
+                        <li><a href="javascript:void(0)" onclick="loadContent('m1-1')"
+                                class="text-blue-600 hover:underline">货币利率基础 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m1-2')"
+                                class="text-blue-600 hover:underline">个人信用贷款 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m1-3')"
+                                class="text-blue-600 hover:underline">征信报告解读 →</a></li>
+                    </ul>
+                </div>
+
+                <!-- 模块 2 -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 card-hover">
+                    <div
+                        class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4 text-xl">
+                        <i class="fas fa-vault"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-3">储蓄与投资</h3>
+                    <ul class="space-y-2 text-slate-600 text-sm">
+                        <li><a href="javascript:void(0)" onclick="loadContent('m2-1')"
+                                class="text-blue-600 hover:underline">储蓄工具对比 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m2-2')"
+                                class="text-blue-600 hover:underline">基金投资入门 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m2-3')"
+                                class="text-blue-600 hover:underline">股票市场基础 →</a></li>
+                    </ul>
+                </div>
+
+                <!-- 模块 3 -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 card-hover">
+                    <div
+                        class="w-12 h-12 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-4 text-xl">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-3">风险管理</h3>
+                    <ul class="space-y-2 text-slate-600 text-sm">
+                        <li><a href="javascript:void(0)" onclick="loadContent('m3-1')"
+                                class="text-blue-600 hover:underline">家庭保险配置 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m3-2')"
+                                class="text-blue-600 hover:underline">资产安全防护 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m3-3')"
+                                class="text-blue-600 hover:underline">法律权责指南 →</a></li>
+                    </ul>
+                </div>
+
+                <!-- 模块 4 -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 card-hover">
+                    <div
+                        class="w-12 h-12 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center mb-4 text-xl">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-3">金融市场</h3>
+                    <ul class="space-y-2 text-slate-600 text-sm">
+                        <li><a href="javascript:void(0)" onclick="loadContent('m4-1')"
+                                class="text-blue-600 hover:underline">央行与机构职能 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m4-2')"
+                                class="text-blue-600 hover:underline">债券市场分类 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m4-3')"
+                                class="text-blue-600 hover:underline">宏观经济数据 →</a></li>
+                    </ul>
+                </div>
+
+                <!-- 模块 5 -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 card-hover">
+                    <div
+                        class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-4 text-xl">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-3">金融科技</h3>
+                    <ul class="space-y-2 text-slate-600 text-sm">
+                        <li><a href="javascript:void(0)" onclick="loadContent('m5-1')"
+                                class="text-blue-600 hover:underline">数字支付演进 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m5-2')"
+                                class="text-blue-600 hover:underline">区块链与加密 →</a></li>
+                        <li><a href="javascript:void(0)" onclick="loadContent('m5-3')"
+                                class="text-blue-600 hover:underline">智能投顾趋势 →</a></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 互动与工具 -->
+        <section id="tools" class="bg-slate-100 py-16">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+                    <!-- 每日精选 -->
+                    <div class="space-y-8">
+                        <div class="bg-white p-8 rounded-2xl shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded">每日一词</span>
+                                <span class="text-slate-400 text-sm">2023.10.27</span>
+                            </div>
+                            <h4 class="text-2xl font-bold text-blue-800 mb-2">复利效应 (Compound Interest)</h4>
+                            <p class="text-slate-600 leading-relaxed mb-4">
+                                指在计算利息时，某一计息周期的利息是由本金加上先前周期所累积利息总额来计算。即俗称的“利滚利”。
+                            </p>
+                            <button onclick="loadContent('word-comp')"
+                                class="text-blue-600 font-semibold flex items-center hover:translate-x-1 transition">
+                                深入学习 <i class="fas fa-arrow-right ml-2 text-sm"></i>
+                            </button>
+                        </div>
+
+                        <div class="bg-blue-900 text-white p-8 rounded-2xl shadow-sm">
+                            <h4 class="text-xl font-bold mb-4 flex items-center">
+                                <i class="fas fa-pen-nib mr-3 text-blue-400"></i> 金融识力 3题测验
+                            </h4>
+                            <p class="text-blue-200 mb-6 italic">“看看你的财商处于什么水平？”</p>
+                            <div class="space-y-4">
+                                <button
+                                    class="w-full text-left p-4 rounded-xl border border-blue-700 hover:bg-blue-800 transition flex justify-between items-center">
+                                    <span>立即开始测试</span>
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 计算器 -->
+                    <div class="bg-white p-8 rounded-2xl shadow-md border border-slate-200">
+                        <div class="flex items-center mb-6">
+                            <i class="fas fa-calculator text-2xl text-blue-600 mr-3"></i>
+                            <h4 class="text-2xl font-bold">养老储备金测算</h4>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-500 mb-2">当前年龄</label>
+                                <input id="ageRange" type="range" min="18" max="60" value="30"
+                                    class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <div class="flex justify-between text-xs mt-2 text-slate-400">
+                                    <span>18岁</span><span>30岁</span><span>60岁</span></div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-500 mb-2">每月计划储蓄 (元)</label>
+                                <input id="monthlySaving" type="number" value="2000"
+                                    class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-slate-500 mb-2">预期年化收益率 (%)</label>
+                                <select id="interestRate"
+                                    class="w-full p-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="3.0">3.0% (稳健型)</option>
+                                    <option value="5.0" selected>5.0% (均衡型)</option>
+                                    <option value="8.0">8.0% (进取型)</option>
+                                </select>
+                            </div>
+                            <div class="p-6 bg-blue-50 rounded-xl">
+                                <p class="text-sm text-blue-600 mb-1">到60岁时预计资产总额：</p>
+                                <p id="totalAmount" class="text-3xl font-bold text-blue-900">¥ 1,646,311</p>
+                            </div>
+                            <button class="w-full py-4 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition">
+                                查看详细报告
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 动态详情页 -->
+    <main id="page-detail" class="page-node container mx-auto px-4 py-12 max-w-4xl">
+        <nav class="mb-8 flex items-center text-sm text-slate-500">
+            <a href="javascript:void(0)" onclick="navigateTo('home')" class="hover:text-blue-600">首页</a>
+            <i class="fas fa-chevron-right mx-2 text-xs"></i>
+            <span id="breadcrumb-category">分类名称</span>
+            <i class="fas fa-chevron-right mx-2 text-xs"></i>
+            <span id="breadcrumb-title" class="text-slate-800 font-semibold">文章标题</span>
+        </nav>
+
+        <article class="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-slate-100">
+            <div id="detail-header" class="mb-8 pb-8 border-b border-slate-100">
+                <span id="detail-tag"
+                    class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-600 mb-4">标签</span>
+                <h1 id="detail-title" class="text-3xl md:text-4xl font-bold text-slate-900 mb-4">加载中...</h1>
+                <div class="flex items-center text-slate-400 text-sm">
+                    <span class="mr-4"><i class="far fa-calendar-alt mr-1"></i> 2023年10月27日</span>
+                    <span><i class="far fa-clock mr-1"></i> 深度科普</span>
+                </div>
+            </div>
+
+            <div id="detail-body" class="prose max-w-none text-slate-700">
+                <!-- 内容 -->
+            </div>
+
+            <div class="mt-16 pt-8 border-t border-slate-100 flex justify-between items-center">
+                <button onclick="navigateTo('home')"
+                    class="flex items-center text-blue-600 font-semibold hover:underline">
+                    <i class="fas fa-arrow-left mr-2"></i> 返回知识首页
+                </button>
+                <div class="flex space-x-4">
+                    <button class="text-slate-400 hover:text-blue-600 transition"><i class="far fa-thumbs-up mr-1"></i>
+                        有帮助</button>
+                    <button class="text-slate-400 hover:text-blue-600 transition"><i class="fas fa-share-alt mr-1"></i>
+                        分享</button>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-slate-900 text-slate-400 py-12">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex justify-center space-x-6 mb-8">
+                <a href="#" class="hover:text-white transition">免责声明</a>
+                <a href="#" class="hover:text-white transition">隐私政策</a>
+                <a href="#" class="hover:text-white transition">联系我们</a>
+            </div>
+            <p class="mb-4">© 2023 金融智库知识平台 | 投资有风险 决策需谨慎</p>
+        </div>
+    </footer>
+
+    <script>
+        const contentDatabase = {
+            'word-comp': {
+                category: '每日精选',
+                title: '深度解析：复利效应——时间给理财的礼物',
+                tag: '财富思维',
+                body: `
+                    <blockquote>“复利是世界第八大奇迹。理解它的人赚取它，不理解它的人支付它。” —— 阿尔伯特·爱因斯坦</blockquote>
+                    <h2>1. 什么是复利？</h2>
+                    <p>复利（Compound Interest）是指在计算利息时，不仅本金产生利息，每一期的利息在下一期也会并入本金产生新的利息。俗称“利滚利”。</p>
+                    <h2>2. 复利的三大核心要素</h2>
+                    <ul>
+                        <li><strong>本金（P）：</strong>初始投入的资金量。</li>
+                        <li><strong>收益率（r）：</strong>资金增长的速度。</li>
+                        <li><strong>时间（t）：</strong>这是复利最强悍的推进器。</li>
+                    </ul>
+                    <h2>3. 著名的“72法则”</h2>
+                    <p>用72除以你的预估收益率（不带百分号），得到的就是本金翻倍所需的年数。</p>
+                `
+            },
+            'm1-1': {
+                category: '货币与信贷',
+                title: '货币利率基础：钱的价格是如何定的？',
+                tag: '基础知识',
+                body: `<p>在我们的日常生活中，钱不仅仅是用来消费的工具，它也有自己的“价格”，即我们所说的利率。当你存款时，你会得到利息；而当你借款时，你需要支付利息。那么，这些利率是如何决定的呢？本文将带你了解货币利率的基本原理，帮助你更好地理解银行产品的利率如何影响你的财务决策。</p>
+
+<h2>1. 什么是利率？</h2>
+<p>利率，简单来说，就是“钱的价格”。当你存钱时，银行支付给你一定比例的利息，作为你“出租”资金的回报；而当你借钱时，银行则会收取利息作为借出资金的成本。这种资金的使用和回报，就是利率在实际生活中的体现。用一个简单的比喻来说，利率就像是“租金”，存款者把钱“租给”银行，而银行再将这笔钱借给需要资金的人或企业，银行收取一定的“租金”——即利率。</p>
+
+<h2>2. 利率是如何决定的？</h2>
+<p>利率的决定并不是随意的，它受多种因素的影响。最直接的因素是市场供需关系。如果市场上钱的需求高，银行则需要提高利率来吸引更多的存款；相反，若需求低，银行可能会降低利率。</p>
+<p>此外，中央银行的货币政策对利率有着重要影响。例如，当经济处于低迷期时，中央银行可能通过降息来鼓励借款和投资，促进经济增长。而当经济过热、通货膨胀上升时，中央银行可能会提高利率来控制市场上的资金流动，防止物价过快上涨。</p>
+
+<h2>3. 利率与经济的关系</h2>
+<p>利率不仅影响个人的存贷款成本，还直接关联到整个经济的运转。例如，低利率环境通常会鼓励个人和企业贷款，推动投资和消费，从而促进经济增长。而高利率则可能导致贷款成本增加，抑制消费和投资，从而减缓经济活动。</p>
+<p>对于普通消费者来说，理解利率变化对于个人财务管理至关重要。比如，如果银行提供低利率的贷款产品，借款成本较低，有可能是扩大投资或购买房产的好时机；反之，较高的利率则意味着借款的成本增加。</p>
+
+<h2>4. 如何应对利率波动？</h2>
+<p>作为银行金融产品的客户，了解和应对利率波动是非常重要的。如果你是存款者，选择利率较高的存款产品，能让你的资金获得更高的回报。而如果你是贷款者，建议在利率较低时考虑锁定较长时间的贷款利率，避免未来利率上升带来的负担。</p>
+<p>此外，不同类型的银行产品（如定期存款、贷款、债券等）会受到利率波动的不同影响。了解这些产品的利率结构，能够帮助你在不同的经济周期中作出更明智的财务决策。</p>
+
+<h2>结论</h2>
+<p>货币利率就像是市场上的“钱的价格”，它受到市场供需和货币政策的影响，直接影响到每个人的储蓄和借贷成本。通过了解利率的基本原理，你可以更好地掌握自己的资金，作出更加理智的财务决策。无论你是储蓄还是借款，了解如何应对利率的变化，能帮助你最大化你的财务回报并减少风险。希望本文能帮助你更清晰地认识利率的重要性，并为你的金融决策提供一些启示。</p>`
+            },
+            'm1-2': {
+                category: '货币与信贷',
+                title: '个人信用贷款：如何安全使用杠杆？',
+                tag: '信贷指南',
+                body: `<h2>1. 信用贷款的定义</h2><p>信用贷款是指不需要抵押物，仅凭个人信用、收入和还款能力发放的贷款。</p>`
+            },
+            'm1-3': {
+                category: '货币与信贷',
+                title: '征信报告解读：守护你的第二张身份证',
+                tag: '信用管理',
+                body: `<h2>1. 征信报告里有什么？</h2><p>它记录了你的贷款记录、信用卡逾期、公共欠费信息等。</p>`
+            },
+            'm2-1': {
+                category: '储蓄与投资',
+                title: '储蓄工具对比：从活期到大额存单',
+                tag: '资产配置',
+                body: `<h2>1. 活期 vs 定期</h2><p>活期胜在流动性，定期胜在收益率。</p>`
+            },
+            'm2-2': {
+                category: '储蓄与投资',
+                title: '基金投资入门：懒人理财的艺术',
+                tag: '投资教育',
+                body: `<h2>1. 什么是基金？</h2><p>集合大众的钱，由专业基金经理去投资股票或债券。</p>`
+            },
+            'm2-3': {
+                category: '储蓄与投资',
+                title: '股票市场基础：入市前的必修课',
+                tag: '风险博弈',
+                body: `<h2>1. 风险与收益并存</h2><p>股票代表公司所有权。买股票是为了分享公司增长的红利。</p>`
+            },
+            'm3-1': {
+                category: '风险管理',
+                title: '家庭保险配置：构建财务“防火墙”',
+                tag: '风险保障',
+                body: `<h2>1. 商业保险四大件</h2><ul><li>医疗险</li><li>重疾险</li><li>意外险</li><li>定期寿险</li></ul>`
+            },
+            'm3-2': {
+                category: '风险管理',
+                title: '资产安全防护：防止财富缩水的隐形陷阱',
+                tag: '安全防范',
+                body: `<h2>1. 通货膨胀风险</h2><p>钱放在枕头下会贬值。合理的资产配置是抵御通胀的唯一手段。</p>`
+            },
+            'm3-3': {
+                category: '风险管理',
+                title: '法律权责指南：金融消费者的合法权利',
+                tag: '法律常识',
+                body: `<h2>1. 知情权</h2><p>金融机构有义务以通俗易懂的方式向你解释产品风险。</p>`
+            },
+            'm4-1': {
+                category: '金融市场',
+                title: '央行与机构职能：谁在管理金融秩序？',
+                tag: '宏观视野',
+                body: `<h2>1. 央行（中国人民银行）</h2><p>核心职责是保持币值稳定，调控全国的钱袋子。</p>`
+            },
+            'm4-2': {
+                category: '金融市场',
+                title: '债券市场分类：借钱给国家和企业',
+                tag: '市场入门',
+                body: `<h2>1. 国债</h2><p>国家发行的借条。安全性最高，被视为“避风港”资产。</p>`
+            },
+            'm4-3': {
+                category: '金融市场',
+                title: '宏观经济数据：如何读懂财富天气预报？',
+                tag: '数据解读',
+                body: `<h2>1. GDP（国内生产总值）</h2><p>衡量经济蛋糕做大了多少。</p>`
+            },
+            'm5-1': {
+                category: '金融科技',
+                title: '数字支付演进：从纸钞到无感支付',
+                tag: '前沿趋势',
+                body: `<h2>1. 数字人民币（e-CNY）</h2><p>由央行发行的法定数字货币。</p>`
+            },
+            'm5-2': {
+                category: '金融科技',
+                title: '区块链与加密技术：信任的机器',
+                tag: '硬核科普',
+                body: `<h2>1. 区块链核心逻辑</h2><p>一种去中心化的账本。信息一旦记录，不可篡改。</p>`
+            },
+            'm5-3': {
+                category: '金融科技',
+                title: '智能投顾趋势：AI会替你理财吗？',
+                tag: '未来科技',
+                body: `<h2>1. 什么是智能投顾？</h2><p>利用算法自动构建投资组合并自动调整仓位。</p>`
+            }
+        };
+
+        // 导航控制
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-node').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('page-' + pageId).classList.add('active');
+            window.scrollTo(0, 0);
+            closeSearch(); // 导航时关闭搜索面板
+        }
+
+        // 加载内容
+        function loadContent(contentId) {
+            const data = contentDatabase[contentId];
+            if (!data) return;
+            document.getElementById('breadcrumb-category').innerText = data.category;
+            document.getElementById('breadcrumb-title').innerText = data.title;
+            document.getElementById('detail-tag').innerText = data.tag;
+            document.getElementById('detail-title').innerText = data.title;
+            document.getElementById('detail-body').innerHTML = data.body;
+            navigateTo('detail');
+        }
+
+        // --- 搜索功能实现 ---
+        function handleSearch() {
+            const input = document.getElementById('search-input');
+            const query = input.value.trim().toLowerCase();
+            const panel = document.getElementById('search-results-panel');
+            const list = document.getElementById('search-results-list');
+
+            if (!query) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            const results = [];
+            for (const key in contentDatabase) {
+                const item = contentDatabase[key];
+                // 搜索标题、标签和正文
+                if (item.title.toLowerCase().includes(query) || 
+                    item.tag.toLowerCase().includes(query) || 
+                    item.body.toLowerCase().includes(query)) {
+                    results.push({ key, ...item });
+                }
+            }
+
+            // 渲染结果
+            list.innerHTML = '';
+            if (results.length > 0) {
+                results.forEach(res => {
+                    const div = document.createElement('div');
+                    div.className = "px-4 py-3 hover:bg-blue-50 cursor-pointer border-b border-slate-50 last:border-0 transition";
+                    div.innerHTML = `
+                        <div class="text-xs text-blue-600 font-bold mb-1">${res.category}</div>
+                        <div class="text-slate-800 font-semibold">${res.title}</div>
+                        <div class="text-xs text-slate-400 mt-1">#${res.tag}</div>
+                    `;
+                    div.onclick = () => {
+                        loadContent(res.key);
+                        input.value = '';
+                        panel.classList.add('hidden');
+                    };
+                    list.appendChild(div);
+                });
+            } else {
+                list.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">未找到与 "${query}" 相关的结果</div>`;
+            }
+
+            panel.classList.remove('hidden');
+        }
+
+        function closeSearch() {
+            document.getElementById('search-results-panel').classList.add('hidden');
+        }
+
+        // 监听搜索输入框回车
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        // 监听输入框为空时隐藏面板
+        document.getElementById('search-input').addEventListener('input', function(e) {
+            if (this.value.trim() === '') closeSearch();
+        });
+
+        // 点击页面其他位置关闭搜索
+        document.addEventListener('click', function(e) {
+            const searchArea = document.querySelector('.max-w-xl.mx-auto.relative');
+            if (!searchArea.contains(e.target)) closeSearch();
+        });
+
+        // 养老金计算逻辑
+        function calculateTotalAmount() {
+            const currentAge = parseInt(document.getElementById('ageRange').value);
+            const monthlySaving = parseFloat(document.getElementById('monthlySaving').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value) / 100;
+            const targetAge = 60;
+            const yearsRemaining = targetAge - currentAge;
+            if (yearsRemaining <= 0) {
+                document.getElementById('totalAmount').innerText = '已达退休年龄';
+                return;
+            }
+            const yearlySaving = monthlySaving * 12;
+            let totalAmount = 0;
+            for (let i = 0; i < yearsRemaining; i++) {
+                totalAmount += yearlySaving * Math.pow(1 + interestRate, yearsRemaining - i);
+            }
+            document.getElementById('totalAmount').innerText = '¥ ' + totalAmount.toLocaleString('zh-CN', {maximumFractionDigits: 0});
+        }
+
+        // 初始化
+        window.onload = function () {
+            document.getElementById('ageRange').addEventListener('input', calculateTotalAmount);
+            document.getElementById('monthlySaving').addEventListener('input', calculateTotalAmount);
+            document.getElementById('interestRate').addEventListener('change', calculateTotalAmount);
+            calculateTotalAmount();
+        };
+    </script>
+</body>
+
+</html>
